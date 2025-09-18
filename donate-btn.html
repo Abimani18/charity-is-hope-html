@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Donate</title>
+  <style>
+    :root {
+      --bg:#fff; --text:#222; --muted:#666;
+      --primary:#28a745; --primary-hover:#218838; --ring:rgba(40,167,69,.25);
+      --danger:#e63946; --warn:#b45309;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#f6f7f9;color:var(--text)}
+    .page{display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+    .popup-card{width:min(92vw,820px);background:var(--bg);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:pop .24s ease-out both;overflow:hidden}
+    @keyframes pop{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+    .card-head{padding:18px 20px;background:#f2fbf5;border-bottom:1px solid #e8f4eb;display:flex;align-items:center;justify-content:space-between}
+    .card-head h2{margin:0;font-size:20px}
+    form{padding:20px;display:grid;gap:16px}
+    .muted{color:var(--muted);margin:0 0 2px;font-size:14px}
+    .row{display:grid;gap:10px}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    input,select,textarea{padding:12px 14px;border:1px solid #ddd;border-radius:10px;font-size:16px}
+    input:focus,select:focus,textarea:focus{outline:2px solid var(--ring);border-color:var(--primary)}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{padding:8px 12px;border:1px solid #ddd;border-radius:999px;cursor:pointer;font-size:14px;background:#fff;user-select:none}
+    .chip[aria-pressed="true"]{border-color:var(--primary);outline:2px solid var(--ring)}
+    fieldset{border:1px solid #eee;border-radius:12px;padding:12px}
+    legend{padding:0 6px;font-weight:600;font-size:14px}
+    .purpose-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+    .purpose-item{border:1px solid #ddd;border-radius:10px;padding:10px;display:flex;gap:8px;align-items:center;cursor:pointer}
+    .purpose-item input{accent-color:var(--primary)}
+    .inline{display:flex;gap:8px;align-items:center}
+    .hint{font-size:12px;color:var(--muted)}
+    .warn{font-size:13px;color:var(--warn)}
+    .error{color:var(--danger);font-size:13px}
+    .success{padding:16px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;border-radius:12px}
+    .actions{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:4px}
+    .btn{border:0;border-radius:10px;padding:12px 16px;font-weight:600;cursor:pointer}
+    .btn.primary{background:var(--primary);color:#fff}
+    .btn.primary:hover{background:var(--primary-hover)}
+    .btn.ghost{background:#eef2f3}
+    .copy{font-size:12px;border:1px solid #ddd;border-radius:8px;padding:6px 8px;background:#fff;cursor:pointer}
+    .section-note{padding:12px;border-radius:10px;background:#fff8e1;border:1px solid #fde68a;font-size:13px}
+    .receiver-box{padding:14px;border:1px dashed #cbd5e1;border-radius:12px;background:#f8fafc}
+    @media(max-width:720px){.grid-2,.grid-3{grid-template-columns:1fr}}
+    input[type="radio"]:focus {
+  outline: none;
+  box-shadow: none;
+  border-color: initial;
+}
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="popup-card" role="document">
+    <div class="card-head">
+      <h2 id="donateTitle">Make a Donation (Bank Transfer)</h2>
+    </div>
+
+    <form id="donateForm" novalidate>
+      <p class="muted">Your support helps us grow and make an impact ❤️</p>
+
+      <!-- Amount -->
+      <div class="row">
+        <label class="muted" for="amount">Donation amount</label>
+        <div class="inline">
+          <span>₹</span>
+          <input id="amount" name="amount" type="number" inputmode="decimal" min="1" step="1" placeholder="Enter amount" required />
+        </div>
+        <div class="chips" aria-label="Quick amounts">
+          <button type="button" class="chip" data-amt="250">₹250</button>
+          <button type="button" class="chip" data-amt="500">₹500</button>
+          <button type="button" class="chip" data-amt="1000">₹1,000</button>
+          <button type="button" class="chip" data-amt="5000">₹5,000</button>
+        </div>
+      </div>
+
+      <!-- Purpose -->
+      <fieldset class="row">
+        <legend>Purpose of donation</legend>
+        <div class="purpose-grid" id="purposeGrid">
+          <label class="purpose-item"><input type="radio" name="purpose" value="Education" required /><span>Education</span></label>
+          <label class="purpose-item"><input type="radio" name="purpose" value="Medical" required /><span>Medical</span></label>
+          <label class="purpose-item"><input type="radio" name="purpose" value="Disaster Relief" required /><span>Disaster Relief</span></label>
+          <label class="purpose-item"><input type="radio" name="purpose" value="Environment" required /><span>Environment</span></label>
+          <label class="purpose-item"><input type="radio" name="purpose" value="Other" required /><span>Other</span></label>
+        </div>
+        <input id="purposeOther" class="hidden" type="text" name="purpose_other" placeholder="Please specify other purpose"/>
+      </fieldset>
+
+      <!-- Donor Info -->
+      <fieldset>
+        <legend>Donor details</legend>
+        <div class="grid-3">
+          <div>
+            <label class="muted" for="donorName">Full name</label>
+            <input id="donorName" name="donor_name" type="text" autocomplete="name" required />
+          </div>
+          <div>
+            <label class="muted" for="donorEmail">Email</label>
+            <input id="donorEmail" name="donor_email" type="email" autocomplete="email" required />
+          </div>
+          <div>
+            <label class="muted" for="donorPhone">Phone</label>
+            <input id="donorPhone" name="donor_phone" type="tel" inputmode="tel" placeholder="+91 XXXXX XXXXX" required />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Donor Bank -->
+      <fieldset>
+        <legend>Donor bank details</legend>
+        <div class="section-note">Used only for reconciliation; not shared publicly.</div>
+        <div class="grid-3" style="margin-top:10px">
+          <div>
+            <label class="muted" for="donorBankName">Bank name</label>
+            <input id="donorBankName" name="donor_bank_name" type="text" required />
+          </div>
+          <div>
+            <label class="muted" for="donorAccName">Account holder name</label>
+            <input id="donorAccName" name="donor_account_name" type="text" required />
+          </div>
+          <div>
+            <label class="muted" for="donorAccNo">Account number</label>
+            <input id="donorAccNo" name="donor_account_no" type="text" inputmode="numeric" minlength="9" maxlength="18" required />
+            <div class="hint">9–18 digits</div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:10px">
+          <div>
+            <label class="muted" for="donorIFSC">IFSC</label>
+            <input id="donorIFSC" name="donor_ifsc" type="text" placeholder="e.g., HDFC0001234" required />
+            <div class="hint">Format: 4 letters + 0 + 6 alphanumerics</div>
+          </div>
+          <div>
+            <label class="muted" for="donorBranch">Branch (optional)</label>
+            <input id="donorBranch" name="donor_branch" type="text" />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Fixed Receiver (locked) -->
+      <fieldset>
+        <legend>Beneficiary (locked)</legend>
+        <div class="receiver-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+            <strong>HEBRON EDUCATIONAL AND CHARITABLE TRUST</strong>
+            <button type="button" class="copy" id="copyReceiver">Copy details</button>
+          </div>
+          <div style="margin-top:6px">Bank: <strong>INDIAN BANK</strong> (S/B account)</div>
+          <div>A/C No: <strong id="defAcc">6596038419</strong></div>
+          <div>IFSC: <strong id="defIfsc">IDIB000N133</strong></div>
+          <div>Branch: <strong id="defBranch">Nilagiri branch, Thanjavur</strong></div>
+        </div>
+        <div class="warn" style="margin-top:8px">These details are fixed by the organization and cannot be edited.</div>
+      </fieldset>
+
+      <!-- Optional note -->
+      <div class="row">
+        <label class="muted" for="note">Message (optional)</label>
+        <textarea id="note" name="note" placeholder="Add a note for our team…"></textarea>
+      </div>
+
+      <!-- Consent -->
+      <label class="inline">
+        <input type="checkbox" id="consent" required />
+        <span>I confirm my details are correct and consent to store them for donation reconciliation.</span>
+      </label>
+      <div class="warn">This form records intent. Complete the transfer via your bank using NEFT/IMPS/RTGS/UPI.</div>
+
+      <!-- Error / Success -->
+      <div id="formError" class="error" role="alert" style="display:none"></div>
+      <div id="formSuccess" class="success" style="display:none"></div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button type="reset" class="btn ghost">Cancel</button>
+        <button type="submit" class="btn primary">Save & Show Transfer Steps</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Quick amount chips
+  const form = document.getElementById('donateForm');
+  const amountEl = document.getElementById('amount');
+  const chips = Array.from(document.querySelectorAll('.chip'));
+  chips.forEach(ch => {
+    ch.addEventListener('click', () => {
+      chips.forEach(x => x.setAttribute('aria-pressed', 'false'));
+      ch.setAttribute('aria-pressed', 'true');
+      amountEl.value = ch.dataset.amt; amountEl.focus();
+    });
+  });
+
+  // Purpose: show/hide Other field
+  const purposeOther = document.getElementById('purposeOther');
+  form.addEventListener('change', (e) => {
+    if (e.target && e.target.name === 'purpose') {
+      const selected = form.querySelector('input[name="purpose"]:checked');
+      if (selected && selected.value === 'Other') {
+        purposeOther.classList.remove('hidden'); purposeOther.required = true;
+      } else {
+        purposeOther.classList.add('hidden'); purposeOther.required = false; purposeOther.value = '';
+      }
+    }
+  });
+
+  // Copy fixed receiver details
+  document.getElementById('copyReceiver').addEventListener('click', async () => {
+    const txt = `HEBRON EDUCATIONAL AND CHARITABLE TRUST
+Bank: INDIAN BANK (S/B account)
+A/C: ${document.getElementById('defAcc').textContent}
+IFSC: ${document.getElementById('defIfsc').textContent}
+Branch: ${document.getElementById('defBranch').textContent}`;
+    try {
+      await navigator.clipboard.writeText(txt);
+      alert('Beneficiary details copied!');
+    } catch { alert('Copy failed. Long-press to select and copy.'); }
+  });
+
+  // Validators
+  const IFSC_RE = /^[A-Z]{4}0[A-Z0-9]{6}$/;  // 11 chars total
+  const ACC_RE = /^[0-9]{9,18}$/;
+  const PHONE_RE = /^(?:\+?91[\s-]?)?[6-9]\d{9}$/;
+
+  const donorIFSC = document.getElementById('donorIFSC');
+  const donorAccNo = document.getElementById('donorAccNo');
+  const donorPhone = document.getElementById('donorPhone');
+
+  donorIFSC.addEventListener('input', () => {
+    donorIFSC.value = donorIFSC.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  });
+  donorAccNo.addEventListener('input', () => {
+    donorAccNo.value = donorAccNo.value.replace(/\D/g,'').slice(0,18);
+  });
+  donorPhone.addEventListener('input', () => {
+    donorPhone.value = donorPhone.value.replace(/[^\d+ -]/g,'').slice(0,16);
+  });
+
+  const formError = document.getElementById('formError');
+  const formSuccess = document.getElementById('formSuccess');
+  const consent = document.getElementById('consent');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    formError.style.display = 'none'; formSuccess.style.display = 'none';
+    const err = (msg) => { formError.textContent = msg; formError.style.display = 'block'; };
+
+    // Core fields
+    const amount = parseFloat(amountEl.value);
+    const purposeRadio = form.querySelector('input[name="purpose"]:checked');
+    const purpose = purposeRadio ? purposeRadio.value : '';
+
+    const donor = {
+      name: document.getElementById('donorName').value.trim(),
+      email: document.getElementById('donorEmail').value.trim(),
+      phone: donorPhone.value.trim(),
+      bank_name: document.getElementById('donorBankName').value.trim(),
+      account_name: document.getElementById('donorAccName').value.trim(),
+      account_no: donorAccNo.value.trim(),
+      ifsc: donorIFSC.value.trim().toUpperCase(),
+      branch: (document.getElementById('donorBranch').value || '').trim(),
+    };
+
+    // Fixed receiver (locked)
+    const receiver = {
+      name: 'HEBRON EDUCATIONAL AND CHARITABLE TRUST',
+      bank_name: 'INDIAN BANK',
+      account_type: 'S/B account',
+      account_no: document.getElementById('defAcc').textContent.trim(),
+      ifsc: document.getElementById('defIfsc').textContent.trim(),
+      branch: document.getElementById('defBranch').textContent.trim(),
+    };
+
+    const data = {
+      amount, currency:'INR', purpose,
+      purpose_other: purpose === 'Other' ? (purposeOther.value || '').trim() : '',
+      note: (form.note?.value || '').trim(),
+      donor, receiver, consent: consent.checked
+    };
+
+    // Validations
+    if (!amount || amount < 1) return err('Please enter a valid amount (minimum ₹1).');
+    if (!purpose) return err('Please select a purpose for your donation.');
+    if (purpose === 'Other' && !data.purpose_other) return err('Please specify the purpose in the text box.');
+    if (!donor.name) return err('Please enter your full name.');
+    if (!donor.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(donor.email)) return err('Please enter a valid email.');
+    if (!PHONE_RE.test(donor.phone)) return err('Enter a valid Indian mobile number (e.g., 98XXXXXXXX).');
+    if (!donor.bank_name) return err('Enter your bank name.');
+    if (!donor.account_name) return err('Enter your account holder name.');
+    if (!ACC_RE.test(donor.account_no)) return err('Your account number must be 9–18 digits.');
+    if (!IFSC_RE.test(donor.ifsc)) return err('Enter a valid IFSC (e.g., HDFC0XXXXXX).');
+
+    if (!consent.checked) return err('Please confirm consent to store bank details.');
+
+    // Persist masked preview
+    const masked = (v) => v ? v.replace(/\d(?=\d{4})/g,'•') : v;
+    localStorage.setItem('donate:last', JSON.stringify({
+      amount: data.amount, purpose: data.purpose, purpose_other: data.purpose_other,
+      donor: { ...donor, account_no: masked(donor.account_no) },
+      receiver: { ...receiver, account_no: masked(receiver.account_no) }
+    }));
+
+    // Replace this with a secure POST to your backend
+    console.log('Donation intent →', data);
+
+    // Show transfer steps
+    const steps = `
+      <strong>Thank you! Intent recorded.</strong><br/><br/>
+      Please complete the transfer from your bank using <strong>NEFT/IMPS/RTGS/UPI</strong> to:<br/>
+      <div style="margin-top:8px">
+        <div><strong>${receiver.name}</strong></div>
+        <div>Bank: ${receiver.bank_name} (${receiver.account_type})</div>
+        <div>A/C: ${receiver.account_no}</div>
+        <div>IFSC: ${receiver.ifsc}</div>
+        <div>Branch: ${receiver.branch}</div>
+      </div>
+      <br/>After transferring, share the UTR/Reference No. for faster reconciliation.`;
+    formSuccess.innerHTML = steps;
+    formSuccess.style.display = 'block';
+    window.scrollTo({ top: formSuccess.offsetTop - 80, behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
